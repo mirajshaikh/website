@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Miraj Shaikh</title>
+    <style>
+        :root {
+            --bg-color: #050505;
+            --grid-color: #1a1a1a;
+            --highlight: #00ff7f; /* Bright Green */
+            --cursor-active: #00ff7f; /* Bright Green */
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--bg-color);
+            overflow: hidden;
+            font-family: 'Courier New', monospace;
+            cursor: none;
+        }
+
+        /* The Grid Background */
+        .grid {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(var(--grid-color) 1px, transparent 1px),
+                linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+            background-size: 40px 40px;
+            opacity: 0.2;
+            z-index: 1;
+        }
+
+        /* The Spotlight/Flashlight Effect */
+        .spotlight {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(
+                600px circle at var(--x, 50%) var(--y, 50%), 
+                rgba(0, 255, 127, 0.04) 0%, /* Green light source */
+                transparent 40%
+            );
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        /* Custom Cursor Enhancements */
+        .cursor-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--highlight);
+            border-radius: 50%;
+            position: absolute;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 10;
+            transition: width 0.3s, height 0.3s, box-shadow 0.3s, background-color 0.3s;
+            box-shadow: 0 0 10px var(--highlight), 0 0 20px var(--highlight);
+        }
+
+        .cursor-outline {
+            width: 40px;
+            height: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+            position: absolute;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 10;
+            transition: all 0.1s ease-out;
+        }
+
+        /* Hover states for cursor on interactive elements */
+        .cursor-dot.active {
+            width: 40px;
+            height: 40px;
+            background-color: transparent;
+            border: 2px solid var(--cursor-active);
+            box-shadow: 0 0 15px var(--cursor-active);
+        }
+        
+        .cursor-outline.active {
+            opacity: 0;
+        }
+
+        /* Centered Content */
+        .container {
+            position: relative;
+            z-index: 5;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: #fff;
+            text-align: center;
+            mix-blend-mode: overlay; 
+        }
+
+        h1 {
+            font-size: 4rem;
+            letter-spacing: -2px;
+            margin: 0;
+            font-weight: 300;
+            cursor: pointer;
+            color: var(--highlight);
+        }
+        
+        @media (max-width: 768px) {
+            h1 { font-size: 2.5rem; }
+            .cursor-dot, .cursor-outline { display: none; }
+            body { cursor: auto; }
+        }
+
+        /* --- New Social Links Styling (Bottom Right) --- */
+        .social-links {
+            position: fixed;
+            bottom: 30px;
+            right: 40px;
+            z-index: 15; 
+            font-size: 0.9rem;
+            text-align: right;
+        }
+
+        .social-links a {
+            display: block;
+            color: var(--highlight);
+            text-decoration: none;
+            margin-top: 5px;
+            opacity: 0.6;
+            transition: opacity 0.3s;
+        }
+        
+        .social-links a:hover {
+            opacity: 1;
+            text-shadow: 0 0 5px var(--highlight);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="grid"></div>
+    <div class="spotlight"></div>
+
+    <div class="cursor-dot"></div>
+    <div class="cursor-outline"></div>
+
+    <div class="container">
+        <h1 id="hero-name">&lt;Miraj_Shaikh /&gt;</h1>
+    </div>
+    
+    <div class="social-links">
+        <a href="https://www.linkedin.com/in/miraj-shaikh/" target="_blank" class="interactive-link">LinkedIn</a>
+        <a href="https://github.com/mirajshaikh" target="_blank" class="interactive-link">GitHub</a>
+    </div>
+
+    <script>
+        const spotlight = document.querySelector('.spotlight');
+        const cursorDot = document.querySelector('.cursor-dot');
+        const cursorOutline = document.querySelector('.cursor-outline');
+        const heroName = document.getElementById('hero-name');
+        const interactiveLinks = document.querySelectorAll('.interactive-link, #hero-name'); // Select all interactive elements
+
+        window.addEventListener('mousemove', (e) => {
+            const x = e.clientX;
+            const y = e.clientY;
+
+            // Update Spotlight
+            spotlight.style.setProperty('--x', `${x}px`);
+            spotlight.style.setProperty('--y', `${y}px`);
+
+            // Update Cursor Dot (Instant)
+            cursorDot.style.left = `${x}px`;
+            cursorDot.style.top = `${y}px`;
+
+            // Update Cursor Outline (Lagged for smooth effect)
+            cursorOutline.animate({
+                left: `${x}px`,
+                top: `${y}px`
+            }, { duration: 500, fill: "forwards" });
+        });
+
+        // Add mouse down/up effect (squash/stretch)
+        document.addEventListener('mousedown', () => {
+            cursorDot.style.transform = "translate(-50%, -50%) scale(1.5)";
+            cursorOutline.style.transform = "translate(-50%, -50%) scale(0.8)";
+        });
+
+        document.addEventListener('mouseup', () => {
+            cursorDot.style.transform = "translate(-50%, -50%) scale(1)";
+            cursorOutline.style.transform = "translate(-50%, -50%) scale(1)";
+        });
+        
+        // --- Single Handler for all Interactive Links ---
+        interactiveLinks.forEach(element => {
+            element.addEventListener('mouseenter', () => {
+                cursorDot.classList.add('active');
+                cursorOutline.classList.add('active');
+            });
+            element.addEventListener('mouseleave', () => {
+                cursorDot.classList.remove('active');
+                cursorOutline.classList.remove('active');
+            });
+        });
+    </script>
+</body>
+</html>
